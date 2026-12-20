@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e12">
+<title>LANCARD</title>
+<style>
+:root{--bg:#0b0e12;--muted:rgba(235,235,245,.6);--blue:#4da3ff;--blue2:#1a6ff0;--green:#34c759;--red:#ff453a;--ease:cubic-bezier(.2,.9,.25,1.08)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:-apple-system,"SF Pro Text",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(900px 500px at 10% -10%,#16345f 0,transparent 60%),radial-gradient(700px 500px at 110% 20%,#2a1b55 0,transparent 55%),var(--bg);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.glass{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(24,28,34,.46);
+-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.08);backdrop-filter:blur(22px) saturate(1.9) brightness(1.08);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.38)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 35%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.28));
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 100px)}
+h1{font-size:30px;margin:6px 0 2px;letter-spacing:-.5px}h2{font-size:22px;margin:0 0 10px}
+.muted{color:var(--muted)}.err{color:var(--red);font-size:14px;margin:8px 0;min-height:18px}.ok{color:var(--green)}
+.card{border-radius:26px;padding:16px;margin:12px 0}
+.logo{font-weight:800;letter-spacing:3px;background:linear-gradient(90deg,#7cc0ff,#b08cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.field{display:block;margin:10px 0}.field span{display:block;font-size:13px;color:var(--muted);margin:0 0 4px 4px}
+input,select{width:100%;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.28);padding:0 14px;font-size:16px;outline:0}
+input:focus,select:focus{border-color:var(--blue)}select option{color:#000}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;height:50px;border-radius:16px;background:linear-gradient(180deg,#3d9bff,#1a6ff0);font-weight:600;font-size:17px;margin-top:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.alt{background:rgba(255,255,255,.12);box-shadow:none}.btn.red{background:linear-gradient(180deg,#ff6a5f,#e0372c)}
+.btn:active{transform:scale(.98)}.link{color:var(--blue);display:block;text-align:center;margin-top:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:24px;padding:14px;text-align:left;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .3s var(--ease)}
+.tile:active{transform:scale(.96)}.tile b{font-size:16px;line-height:1.2}.tile i{font-style:normal;font-size:28px}
+.tile.wide{grid-column:span 2;min-height:0;flex-direction:row;align-items:center;gap:12px}
+.tile.em{background:linear-gradient(180deg,rgba(255,69,58,.35),rgba(255,69,58,.12))}
+.idcard{border-radius:26px;padding:18px;background:linear-gradient(135deg,#1a6ff0,#5a3fd0 60%,#7b2fbe);box-shadow:0 12px 30px rgba(40,60,200,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.idcard .no{font-size:20px;letter-spacing:2px;font-weight:700;margin:16px 0 6px;font-variant-numeric:tabular-nums}
+.idcard .nm{font-size:22px;font-weight:700}.idcard small{opacity:.8}
+.back{margin:4px 0 8px;color:var(--blue);font-size:17px}
+.note{border-radius:20px;padding:14px;margin:8px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.note small{color:var(--muted)}
+.urow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.urow:last-child{border:0}.pill{padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.14);font-size:12px}
+#dock{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:440px;margin:0 auto;height:62px;border-radius:31px}
+#lens{position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:rgba(77,163,255,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .45s var(--ease),width .3s}
+#dock .tabs{position:absolute;inset:0 4px;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:#fff;position:relative;z-index:2}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--blue)}.dot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--red)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dock" class="glass" hidden><div id="lens"></div><div class="tabs" id="tabs"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== НАСТРОЙКИ SUPABASE (только publishable-ключ! secret-ключ сюда нельзя) ======
+const SUPABASE_URL = "https://ВАШ-ПРОЕКТ.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ik-27tNX3FWej42ITZPx3Q_ww0-Xmxo";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ====== ЯЗЫКИ: ru (по умолчанию), ld (ландайский — переведём позже), en ======
+const I18N = {
+ ru:{home:"Главная",notes:"Уведомления",profile:"Профиль",manage:"Управление",login:"Вход",register:"Регистрация",email:"Почта",phone:"Телефон",password:"Пароль",
+  first:"Имя",last:"Фамилия",middle:"Отчество (если есть)",birth:"Дата рождения",lang:"Язык интерфейса",signin:"Войти",signup:"Создать аккаунт",
+  noacc:"Нет аккаунта? Регистрация",haveacc:"Уже есть аккаунт? Войти",logout:"Выйти",hello:"Здравствуйте",soon:"Раздел в разработке",back:"‹ Назад",
+  s_id:"LANCARD ID",s_docs:"Документы",s_serv:"Услуги от государства",s_tr:"Транспорт",s_tax:"Налоги и др.",s_med:"Мед.",s_edu:"Образование",s_not:"Уведомления",s_re:"Недвижимость",s_em:"ЭС",
+  d_id:"Цифровое удостоверение жителя",d_docs:"Паспорта, справки, свидетельства",d_serv:"Госуслуги",d_tr:"Проездной, маршруты, оплата",d_tax:"Налоги, штрафы, коммунальные платежи",d_med:"Медицинские документы и записи",d_edu:"Школы, университеты",d_re:"Регистрация жилья",d_em:"Экстренные службы и предупреждения",
+  resident:"Житель Ландая",empty:"Пока ничего нет",bad:"Неверная почта, телефон или пароль",fill:"Заполните все обязательные поля",pwshort:"Пароль — минимум 6 символов",
+  confirmOff:"Аккаунт создан, но Supabase требует подтверждение почты. Отключите «Confirm email» в настройках.",title:"Заголовок",text:"Текст",send:"Отправить всем",sent:"Отправлено",users:"Жители",role:"Роль",birthShort:"Дата рождения"},
+ ld:{}, // TODO: ландайский перевод. Пустые ключи берутся из русского.
+ en:{home:"Home",notes:"Notifications",profile:"Profile",manage:"Admin",login:"Sign in",register:"Register",email:"Email",phone:"Phone",password:"Password",
+  first:"First name",last:"Last name",middle:"Middle name (optional)",birth:"Date of birth",lang:"Interface language",signin:"Sign in",signup:"Create account",
+  noacc:"No account? Register",haveacc:"Have an account? Sign in",logout:"Log out",hello:"Hello",soon:"Section under development",back:"‹ Back",
+  s_id:"LANCARD ID",s_docs:"Documents",s_serv:"Government services",s_tr:"Transport",s_tax:"Taxes & payments",s_med:"Health",s_edu:"Education",s_not:"Notifications",s_re:"Real estate",s_em:"Emergency",
+  d_id:"Digital resident ID",d_docs:"Passports, certificates",d_serv:"Public services",d_tr:"Pass, routes, fares",d_tax:"Taxes, fines, utilities",d_med:"Medical records",d_edu:"Schools, universities",d_re:"Housing registration",d_em:"Emergency services & alerts",
+  resident:"Landay resident",empty:"Nothing here yet",bad:"Wrong email, phone or password",fill:"Fill in all required fields",pwshort:"Password: 6+ characters",
+  confirmOff:"Account created, but Supabase requires email confirmation. Turn off “Confirm email”.",title:"Title",text:"Text",send:"Send to everyone",sent:"Sent",users:"Residents",role:"Role",birthShort:"Birth date"}
+};
+let lang = localStorage.getItem("lc_lang") || "ru";
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.ru[k] || k;
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const digits = s => String(s || "").replace(/\D/g, "");
+const setLang = l => { lang = l; localStorage.setItem("lc_lang", l); document.documentElement.lang = l === "ld" ? "ru" : l; };
+
+let me = null, prof = null, tab = "home", section = null, authMode = "login", unread = 0;
+const SECTIONS = [
+ ["id","🪪"],["docs","📄"],["serv","🏛️"],["tr","🚌"],["tax","💳"],["med","🩺"],["edu","🎓"],["not","🔔"],["re","🏠"],["em","🚨"]
+];
+const langSelect = id => `<select id="${id}">${[["ru","Русский"],["ld","Ландайский"],["en","English"]].map(([v,n])=>`<option value="${v}"${v===lang?" selected":""}>${n}</option>`).join("")}</select>`;
+
+// ====== АВТОРИЗАЦИЯ ======
+function renderAuth(msg = "") {
+  $("#dock").hidden = true;
+  const reg = authMode === "register";
+  app.innerHTML = `
+   <div style="text-align:center;margin-top:30px"><div class="logo" style="font-size:34px">LANCARD</div><div class="muted">Ландай</div></div>
+   <div class="card glass">
+    <h2>${reg ? t("register") : t("login")}</h2>
+    ${reg ? `<div class="row2"><label class="field"><span>${t("first")} *</span><input id="f_first" autocomplete="given-name"></label>
+      <label class="field"><span>${t("last")} *</span><input id="f_last" autocomplete="family-name"></label></div>
+      <label class="field"><span>${t("middle")}</span><input id="f_mid"></label>
+      <label class="field"><span>${t("birth")} *</span><input id="f_birth" type="date" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"></label>` : ""}
+    <label class="field"><span>${t("email")} *</span><input id="f_email" type="email" autocomplete="email"></label>
+    <label class="field"><span>${t("phone")} *</span><input id="f_phone" type="tel" autocomplete="tel" placeholder="+7 …"></label>
+    <label class="field"><span>${t("password")} *</span><input id="f_pw" type="password" autocomplete="${reg ? "new-password" : "current-password"}"></label>
+    <label class="field"><span>${t("lang")}</span>${langSelect("f_lang")}</label>
+    <div class="err" id="err">${msg}</div>
+    <button class="btn" id="go">${reg ? t("signup") : t("signin")}</button>
+    <button class="link" id="sw">${reg ? t("haveacc") : t("noacc")}</button>
+   </div>`;
+  $("#f_lang").onchange = e => { setLang(e.target.value); renderAuth(); };
+  $("#sw").onclick = () => { authMode = reg ? "login" : "register"; renderAuth(); };
+  $("#go").onclick = reg ? doRegister : doLogin;
+}
+const val = id => ($(id)?.value || "").trim();
+const fail = m => { $("#err").textContent = m; };
+
+async function doRegister() {
+  const d = { first_name: val("#f_first"), last_name: val("#f_last"), middle_name: val("#f_mid"), birth_date: val("#f_birth"), phone: val("#f_phone"), lang: val("#f_lang") };
+  const email = val("#f_email"), pw = $("#f_pw").value;
+  if (!d.first_name || !d.last_name || !d.birth_date || !email || digits(d.phone).length < 6 || !pw) return fail(t("fill"));
+  if (pw.length < 6) return fail(t("pwshort"));
+  $("#go").disabled = true;
+  const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: d } });
+  $("#go").disabled = false;
+  if (error) return fail(error.message);
+  if (!data.session) return fail(t("confirmOff"));
+  await boot();
+}
+async function doLogin() {
+  const email = val("#f_email"), phone = digits(val("#f_phone")), pw = $("#f_pw").value;
+  if (!email || !phone || !pw) return fail(t("fill"));
+  $("#go").disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+  if (error) { $("#go").disabled = false; return fail(t("bad")); }
+  const { data: p } = await sb.from("profiles").select("*").eq("id", data.user.id).single();
+  if (!p || digits(p.phone) !== phone) { await sb.auth.signOut(); $("#go").disabled = false; return fail(t("bad")); }
+  await boot();
+}
+
+// ====== ГЛАВНАЯ ПРОГРАММА ======
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { me = null; prof = null; return renderAuth(); }
+  me = session.user;
+  const { data: p } = await sb.from("profiles").select("*").eq("id", me.id).single();
+  prof = p;
+  if (!prof) { await sb.auth.signOut(); return renderAuth(); }
+  if (prof.lang && prof.lang !== lang && !localStorage.getItem("lc_lang_set")) setLang(prof.lang);
+  tab = "home"; section = null;
+  const { count } = await sb.from("notifications").select("id", { count: "exact", head: true }).gt("created_at", localStorage.getItem("lc_seen") || "1970-01-01");
+  unread = count || 0;
+  buildDock(); render();
+}
+const isAdmin = () => prof && prof.role === "admin";
+const lcNo = () => "LC-" + String(prof.lancard_no || 0).padStart(8, "0");
+const fullName = () => [prof.last_name, prof.first_name, prof.middle_name].filter(Boolean).join(" ");
+const fmtDate = s => s ? new Date(s).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU") : "";
+
+function idCard() {
+  return `<div class="idcard"><div style="display:flex;justify-content:space-between"><b class="logo" style="-webkit-text-fill-color:#fff;color:#fff">LANCARD ID</b><small>${t("resident")}</small></div>
+   <div class="no">${lcNo()}</div><div class="nm">${esc(fullName())}</div>
+   <small>${t("birthShort")}: ${fmtDate(prof.birth_date)}<br>${esc(prof.phone)}</small></div>`;
+}
+
+function render() {
+  if (tab === "home") return section ? renderSection() : renderHome();
+  if (tab === "notes") return renderNotes();
+  if (tab === "profile") return renderProfile();
+  if (tab === "admin") return renderAdmin();
+}
+function renderHome() {
+  app.innerHTML = `
+   <div class="muted" style="margin-top:6px">${t("hello")},</div><h1>${esc(prof.first_name)}</h1>
+   <div style="margin:12px 0" id="idmini">${idCard()}</div>
+   <div class="grid">${SECTIONS.slice(1).map(([k, ic]) => `
+     <button class="tile glass${k === "em" ? " em" : ""}${k === "em" ? " wide" : ""}" data-s="${k}"><i>${ic}</i><span><b>${t("s_" + k)}</b>${k === "em" ? `<br><small class="muted">${t("d_em")}</small>` : ""}</span></button>`).join("")}
+   </div>`;
+  $("#idmini").onclick = () => { section = "id"; render(); };
+  app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+    if (b.dataset.s === "not") { go("notes"); return; }
+    section = b.dataset.s; render();
+  });
+}
+function renderSection() {
+  const k = section;
+  app.innerHTML = `<button class="back" id="bk">${t("back")}</button><h1>${SECTIONS.find(s => s[0] === k)[1]} ${t("s_" + k)}</h1>
+   <div class="muted">${t("d_" + k)}</div>
+   ${k === "id" ? `<div style="margin:16px 0">${idCard()}</div>` : `<div class="card glass" style="text-align:center"><div style="font-size:42px">🚧</div>${t("soon")}</div>`}`;
+  $("#bk").onclick = () => { section = null; render(); };
+}
+async function renderNotes() {
+  app.innerHTML = `<h1>${t("notes")}</h1><div id="nl" class="muted">…</div>`;
+  const { data } = await sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(50);
+  $("#nl").className = "";
+  $("#nl").innerHTML = (data && data.length) ? data.map(n => `<div class="note"><b>${esc(n.title)}</b><div>${esc(n.body)}</div><small>${new Date(n.created_at).toLocaleString(lang === "en" ? "en-GB" : "ru-RU")}</small></div>`).join("") : `<div class="muted">${t("empty")}</div>`;
+  localStorage.setItem("lc_seen", new Date().toISOString()); unread = 0; buildDock(true);
+}
+function renderProfile() {
+  app.innerHTML = `<h1>${t("profile")}</h1><div style="margin:12px 0">${idCard()}</div>
+   <div class="card glass">
+    <div class="urow"><span class="muted">${t("email")}</span><span>${esc(prof.email)}</span></div>
+    <div class="urow"><span class="muted">${t("phone")}</span><span>${esc(prof.phone)}</span></div>
+    <div class="urow"><span class="muted">${t("role")}</span><span class="pill">${esc(prof.role)}</span></div>
+    <label class="field" style="margin-top:12px"><span>${t("lang")}</span>${langSelect("p_lang")}</label>
+   </div><button class="btn red" id="lo">${t("logout")}</button>`;
+  $("#p_lang").onchange = async e => {
+    setLang(e.target.value); localStorage.setItem("lc_lang_set", "1");
+    await sb.from("profiles").update({ lang }).eq("id", me.id);
+    buildDock(true); renderProfile();
+  };
+  $("#lo").onclick = async () => { await sb.auth.signOut(); authMode = "login"; renderAuth(); };
+}
+async function renderAdmin() {
+  app.innerHTML = `<h1>${t("manage")}</h1>
+   <div class="card glass"><h2>${t("notes")}</h2>
+    <label class="field"><span>${t("title")}</span><input id="a_t"></label>
+    <label class="field"><span>${t("text")}</span><input id="a_b"></label>
+    <div class="err" id="err"></div><button class="btn" id="a_s">${t("send")}</button></div>
+   <div class="card glass"><h2>${t("users")}</h2><div id="ul" class="muted">…</div></div>`;
+  $("#a_s").onclick = async () => {
+    const title = val("#a_t"), body = val("#a_b"); if (!title) return fail(t("fill"));
+    const { error } = await sb.from("notifications").insert({ title, body, author: me.id });
+    if (error) return fail(error.message);
+    $("#a_t").value = $("#a_b").value = ""; $("#err").className = "err ok"; fail(t("sent"));
+  };
+  const { data } = await sb.from("profiles").select("*").order("lancard_no").limit(200);
+  $("#ul").className = "";
+  $("#ul").innerHTML = (data || []).map(u => `<div class="urow"><span>${esc([u.last_name, u.first_name, u.middle_name].filter(Boolean).join(" "))}<br><small class="muted">${esc(u.phone)} · ${esc(u.email)}</small></span><span class="pill">${esc(u.role)}</span></div>`).join("");
+}
+
+// ====== НИЖНЯЯ ПАНЕЛЬ (Liquid Glass) ======
+const ICONS = {
+ home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+ notes: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ admin: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
+};
+function tabList() { return ["home", "notes", "profile", ...(isAdmin() ? ["admin"] : [])]; }
+function buildDock(keep) {
+  const dock = $("#dock"), tabs = tabList(); dock.hidden = false;
+  $("#tabs").innerHTML = tabs.map(k => `<button class="tab${k === tab ? " on" : ""}" data-t="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${t(k === "admin" ? "manage" : k)}</span>${k === "notes" && unread ? '<i class="dot"></i>' : ""}</button>`).join("");
+  $("#tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => go(b.dataset.t));
+  moveLens();
+}
+function moveLens() {
+  const tabs = tabList(), i = tabs.indexOf(tab), w = ($("#dock").clientWidth - 8) / tabs.length, lens = $("#lens");
+  lens.style.width = w + "px"; lens.style.transform = `translateX(${i * w}px)`;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+}
+function go(k) { tab = k; section = null; moveLens(); render(); window.scrollTo(0, 0); }
+window.addEventListener("resize", () => { if (!$("#dock").hidden) moveLens(); });
+
+setLang(lang);
+boot();
+</script>
+</body>
+</html>
