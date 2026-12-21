@@ -125,31 +125,53 @@ async function doRegister() {
   if (!d.first_name || !d.last_name || !d.birth_date || !email || digits(d.phone).length < 6 || !pw) return fail(t("fill"));
   if (pw.length < 6) return fail(t("pwshort"));
   $("#go").disabled = true;
-  const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: d } });
-  $("#go").disabled = false;
-  if (error) return fail(error.message);
-  if (!data.session) return fail(t("confirmOff"));
-  await boot();
+  let { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: d } });
+  if (error) { $("#go").disabled = false; return fail(error.message); }
+  if (!data.session) {                       // на случай, если сессия не выдалась сразу
+    const r = await sb.auth.signInWithPassword({ email, password: pw });
+    if (r.error) { $("#go").disabled = false; return fail(r.error.message); }
+  }
+  localStorage.setItem("lc_lang_set", "1"); setLang(d.lang);
+  await boot();                              // сразу открывает главный экран
+  $("#go") && ($("#go").disabled = false);
 }
+
 async function doLogin() {
   const email = val("#f_email"), phone = digits(val("#f_phone")), pw = $("#f_pw").value;
   if (!email || !phone || !pw) return fail(t("fill"));
   $("#go").disabled = true;
   const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-  if (error) { $("#go").disabled = false; return fail(t("bad")); }
-  const { data: p } = await sb.from("profiles").select("*").eq("id", data.user.id).single();
-  if (!p || digits(p.phone) !== phone) { await sb.auth.signOut(); $("#go").disabled = false; return fail(t("bad")); }
+  if (error) { $("#go").disabled = false; return fail(error.message); }
+  const p = await loadProfile(data.user);
+  if (!p.ok) { await sb.auth.signOut(); return renderAuth(p.msg); }
+  if (digits(p.prof.phone) !== phone) { await sb.auth.signOut(); return renderAuth(t("bad")); }
   await boot();
 }
 
-// ====== ГЛАВНАЯ ПРОГРАММА ======
+// читает профиль; если его нет, создаёт из данных регистрации
+async function loadProfile(user) {
+  let { data: p, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (error) return { ok: false, msg: "Профиль не прочитан: " + error.message };
+  if (!p) {
+    const m = user.user_metadata || {};
+    const r = await sb.from("profiles").insert({
+      id: user.id, first_name: m.first_name || "", last_name: m.last_name || "",
+      middle_name: m.middle_name || null, birth_date: m.birth_date || null,
+      phone: m.phone || "", email: user.email, lang: m.lang || "ru"
+    }).select().maybeSingle();
+    if (r.error || !r.data) return { ok: false, msg: "Профиль не создан: " + (r.error ? r.error.message : "нет доступа (RLS)") };
+    p = r.data;
+  }
+  return { ok: true, prof: p };
+}
+
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { me = null; prof = null; return renderAuth(); }
   me = session.user;
-  const { data: p } = await sb.from("profiles").select("*").eq("id", me.id).single();
-  prof = p;
-  if (!prof) { await sb.auth.signOut(); return renderAuth(); }
+  const r = await loadProfile(me);
+  if (!r.ok) { await sb.auth.signOut(); return renderAuth(r.msg); }
+  prof = r.prof;
   if (prof.lang && prof.lang !== lang && !localStorage.getItem("lc_lang_set")) setLang(prof.lang);
   tab = "home"; section = null;
   const { count } = await sb.from("notifications").select("id", { count: "exact", head: true }).gt("created_at", localStorage.getItem("lc_seen") || "1970-01-01");
