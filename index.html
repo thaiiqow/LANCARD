@@ -868,3 +868,30 @@ const ICONS = {
   admin: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
 };
 function tabList() { return ["home", "notes", "profile", "settings", ...(isAdmin() ? ["admin"] : [])]; }
+function buildDock() {
+  const list = tabList();
+  const dock = $("#dock"), lens = $("#lens"), tabs = $("#tabs");
+  dock.hidden = false;
+  tabs.innerHTML = list.map(k => `
+    <button class="tab${k === tab ? " on" : ""}" data-tab="${k}">
+      <svg viewBox="0 0 24 24">${ICONS[k]}</svg>
+      <span>${t(k === "admin" ? "manage" : k)}</span>
+      ${k === "notes" && unread ? '<i class="dot"></i>' : ""}
+    </button>`).join("");
+  lens.style.width = `calc((100% - 8px) / ${list.length})`;
+  lens.style.transform = `translateX(${Math.max(0, list.indexOf(tab)) * 100}%)`;
+  tabs.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => go(b.dataset.tab));
+}
+
+function go(name) {
+  tab = name;
+  section = null;
+  buildDock();
+  render();
+  window.scrollTo(0, 0);
+}
+
+boot();
+</script>
+</body>
+</html>
