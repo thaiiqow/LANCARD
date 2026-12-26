@@ -126,10 +126,19 @@ opacity:0;pointer-events:none;transition:all .25s var(--ease);box-shadow:0 10px 
 #dock{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:440px;margin:0 auto;height:62px;border-radius:31px}
 #lens{position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:rgba(77,163,255,.22);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .45s var(--ease),width .3s}
 #dock .tabs{position:absolute;inset:0 4px;display:flex}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:#fff;position:relative;z-index:2}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;color:#fff;position:relative;z-index:2}
 .tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--blue)}
 .dot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--red)}
+
+/* ====== ЛАНДАЙСКИЕ СЕРВИСЫ ====== */
+.svc-card{display:flex;align-items:center;gap:14px;padding:14px}
+.svc-icon{width:56px;height:56px;border-radius:14px;object-fit:cover;flex-shrink:0;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.svc-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.svc-info{flex:1;min-width:0}
+.svc-info h3{margin:0 0 3px;font-size:16px}
+.svc-info p{margin:0;font-size:13px;color:var(--muted);line-height:1.35}
+.svc-btn{text-decoration:none;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -152,17 +161,24 @@ try {
 // ====== ЯЗЫКИ: ru, ld, en ======
 const I18N = {
   ru:{
-    home:"Главная",notes:"Уведомления",profile:"Профиль",manage:"Управление",
+    home:"Главная",notes:"Уведомления",profile:"Профиль",settings:"Настройки",manage:"Управление",
     login:"Вход",register:"Регистрация",email:"Почта",phone:"Телефон",password:"Пароль",
     first:"Имя",last:"Фамилия",middle:"Отчество (если есть)",birth:"Дата рождения",lang:"Язык интерфейса",
     signin:"Войти",signup:"Создать аккаунт",
     noacc:"Нет аккаунта? Регистрация",haveacc:"Уже есть аккаунт? Войти",logout:"Выйти",hello:"Здравствуйте",
     soon:"Раздел в разработке",back:"‹ Назад",
     s_id:"LANCARD ID",s_docs:"Документы",s_serv:"Услуги от государства",s_tr:"Транспорт",s_tax:"Налоги и др.",
-    s_med:"Мед.",s_edu:"Образование",s_not:"Уведомления",s_re:"Недвижимость",s_em:"ЭС",
+    s_med:"Мед.",s_health:"Здравоохранение",s_ls:"Ландайские сервисы",
+    s_edu:"Образование",s_not:"Уведомления",s_re:"Недвижимость",s_em:"ЭС",
     d_id:"Цифровое удостоверение жителя",d_docs:"Паспорта, справки, свидетельства",d_serv:"Госуслуги",
     d_tr:"Проездной, маршруты, оплата",d_tax:"Налоги, штрафы, коммунальные платежи",d_med:"Медицинские документы и записи",
+    d_health:"Поликлиники, медкарты, записи",d_ls:"Карты, переводчик и словарь Ландая",
     d_edu:"Школы, университеты",d_re:"Регистрация жилья",d_em:"Экстренные службы и предупреждения",
+    go_service:"Перейти",
+    req_title:"Заявка на изменение данных",req_reason:"Комментарий / причина",req_submit:"Подать заявку",
+    req_sent:"Заявка отправлена",my_reqs:"Мои заявки",adm_reqs:"Заявки",
+    req_pending:"На рассмотрении",req_approved:"Одобрено",req_rejected:"Отклонено",
+    req_approve:"Одобрить",req_reject:"Отклонить",req_empty_diff:"Укажите хотя бы одно поле для изменения",
     resident:"Житель Ландая",empty:"Пока ничего нет",bad:"Неверная почта, телефон или пароль",
     fill:"Заполните все обязательные поля",pwshort:"Пароль — минимум 6 символов",
     title:"Заголовок",text:"Текст уведомления",send:"Отправить всем",sent:"Отправлено",users:"Жители",
@@ -177,17 +193,24 @@ const I18N = {
   },
   ld:{},
   en:{
-    home:"Home",notes:"Notifications",profile:"Profile",manage:"Admin",
+    home:"Home",notes:"Notifications",profile:"Profile",settings:"Settings",manage:"Admin",
     login:"Sign in",register:"Register",email:"Email",phone:"Phone",password:"Password",
     first:"First name",last:"Last name",middle:"Middle name (optional)",birth:"Date of birth",lang:"Interface language",
     signin:"Sign in",signup:"Create account",
     noacc:"No account? Register",haveacc:"Have an account? Sign in",logout:"Log out",hello:"Hello",
     soon:"Section under development",back:"‹ Back",
     s_id:"LANCARD ID",s_docs:"Documents",s_serv:"Government services",s_tr:"Transport",s_tax:"Taxes & payments",
-    s_med:"Health",s_edu:"Education",s_not:"Notifications",s_re:"Real estate",s_em:"Emergency",
+    s_med:"Health",s_health:"Healthcare",s_ls:"Landay Services",
+    s_edu:"Education",s_not:"Notifications",s_re:"Real estate",s_em:"Emergency",
     d_id:"Digital resident ID",d_docs:"Passports, certificates",d_serv:"Public services",
     d_tr:"Pass, routes, fares",d_tax:"Taxes, fines, utilities",d_med:"Medical records",
+    d_health:"Clinics, medical records, appointments",d_ls:"Maps, translator and dictionary of Landay",
     d_edu:"Schools, universities",d_re:"Housing registration",d_em:"Emergency services & alerts",
+    go_service:"Open",
+    req_title:"Data change request",req_reason:"Comment / reason",req_submit:"Submit request",
+    req_sent:"Request submitted",my_reqs:"My requests",adm_reqs:"Requests",
+    req_pending:"Pending",req_approved:"Approved",req_rejected:"Rejected",
+    req_approve:"Approve",req_reject:"Reject",req_empty_diff:"Fill in at least one field to change",
     resident:"Landay resident",empty:"Nothing here yet",bad:"Wrong email, phone or password",
     fill:"Fill in all required fields",pwshort:"Password: 6+ characters",
     title:"Title",text:"Notification text",send:"Send to everyone",sent:"Sent",users:"Residents",
@@ -223,7 +246,12 @@ let adminTab = "send";        // send | alerts | users
 let expandedIds = new Set();
 
 const SECTIONS = [
-  ["id","🪪"],["docs","📄"],["serv","🏛️"],["tr","🚌"],["tax","💳"],["med","🩺"],["edu","🎓"],["not","🔔"],["re","🏠"],["em","🚨"]
+  ["id","🪪"],["docs","📄"],["serv","🏛️"],["tr","🚌"],["tax","💳"],["med","🩺"],["health","🏥"],["ls","🌐"],["edu","🎓"],["not","🔔"],["re","🏠"],["em","🚨"]
+];
+const LANDAY_SERVICES = [
+  { name:"Lanmap", desc:"Карта г. Ландая с маршрутами и зданиями", url:"https://thaiiqow.github.io/Lanmap/", icon:"images/lanmap.jpg", fallback:"🗺️" },
+  { name:"Ландайский переводчик", desc:"Онлайн-переводчик с ландайского и на ландайский", url:"https://thaiiqow.github.io/LANDAI-TRANSLATOR/", icon:"images/lt.jpg", fallback:"🔤" },
+  { name:"Liđen Lanđai", desc:"Словарь ландайского языка и сводка о языке", url:"https://thaiiqow.github.io/Landaica/", icon:"images/landaica.jpg", fallback:"📘" }
 ];
 const EM_NUMBERS = [
   { num:"112", ic:"🆘", ru:"Единый номер экстренных служб", en:"Unified emergency number", main:true },
@@ -356,20 +384,6 @@ async function doLogin() {
   await boot();
 }
 
-async function doLogin() {
-  if (!sb) return fail("Supabase недоступен. Используйте демо-режим.");
-  const email = val("#f_email"), phone = digits(val("#f_phone")), pw = $("#f_pw").value;
-  if (!email || !phone || !pw) return fail(t("fill"));
-  $("#go").disabled = true;
-  const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-  if (error) { $("#go").disabled = false; return fail(error.message); }
-  const p = await loadProfile(data.user);
-  if (!p.ok) { await sb.auth.signOut(); return renderAuth(p.msg); }
-  if (digits(p.prof.phone) !== phone) { await sb.auth.signOut(); return renderAuth(t("bad")); }
-  isDemo = false;
-  await boot();
-}
-
 async function loadProfile(user) {
   let { data: p, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (error) return { ok: false, msg: "Профиль не прочитан: " + error.message };
@@ -416,6 +430,7 @@ function render() {
   if (tab === "home") return section ? renderSection() : renderHome();
   if (tab === "notes") return renderNotes();
   if (tab === "profile") return renderProfile();
+  if (tab === "settings") return renderSettings();
   if (tab === "admin") return renderAdmin();
 }
 
@@ -447,9 +462,31 @@ function renderHome() {
 function renderSection() {
   const k = section;
   if (k === "em") return renderEmergency();
+  if (k === "ls") return renderLandayServices();
   app.innerHTML = `<button class="back" id="bk">${t("back")}</button><h1>${SECTIONS.find(s => s[0] === k)[1]} ${t("s_" + k)}</h1>
    <div class="muted">${t("d_" + k)}</div>
    ${k === "id" ? `<div style="margin:16px 0">${idCard()}</div>` : `<div class="card glass" style="text-align:center"><div style="font-size:42px">🚧</div>${t("soon")}</div>`}`;
+  $("#bk").onclick = () => { section = null; render(); };
+}
+
+function renderLandayServices() {
+  app.innerHTML = `
+    <button class="back" id="bk">${t("back")}</button>
+    <h1>🌐 ${t("s_ls")}</h1>
+    <div class="muted">${t("d_ls")}</div>
+    <div style="margin-top:12px">
+      ${LANDAY_SERVICES.map(s => `
+        <div class="card glass svc-card">
+          <div class="svc-icon">
+            <img src="${esc(s.icon)}" alt="${esc(s.name)}" onerror="this.style.display='none';this.parentElement.textContent='${s.fallback}'">
+          </div>
+          <div class="svc-info">
+            <h3>${esc(s.name)}</h3>
+            <p>${esc(s.desc)}</p>
+          </div>
+          <a class="btn sm svc-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${t("go_service")}</a>
+        </div>`).join("")}
+    </div>`;
   $("#bk").onclick = () => { section = null; render(); };
 }
 
@@ -575,6 +612,98 @@ function renderProfile() {
   };
 }
 
+function reqStatusBadge(st) {
+  if (st === "approved") return `<span class="badge b-active">${t("req_approved")}</span>`;
+  if (st === "rejected") return `<span class="badge b-em-critical">${t("req_rejected")}</span>`;
+  return `<span class="badge b-em-warning">${t("req_pending")}</span>`;
+}
+
+function reqFieldsList(r) {
+  const map = [
+    ["last_name", t("last")],
+    ["first_name", t("first")],
+    ["middle_name", t("middle")],
+    ["phone", t("phone")],
+    ["birth_date", t("birth")]
+  ];
+  const items = map.filter(([k]) => r[k]).map(([k, lbl]) => `<div><b>${lbl}:</b> ${esc(k === "birth_date" ? fmtDate(r[k]) : r[k])}</div>`);
+  return items.length ? items.join("") : `<div class="muted">—</div>`;
+}
+
+async function renderSettings() {
+  app.innerHTML = `
+    <h1>${t("settings")}</h1>
+    <div class="card glass">
+      <label class="field"><span>${t("lang")}</span>${langSelect("s_lang")}</label>
+    </div>
+    <div class="card glass">
+      <h2>${t("req_title")}</h2>
+      <div class="row2">
+        <label class="field"><span>${t("last")}</span><input id="r_last" placeholder="${esc(prof.last_name || "")}"></label>
+        <label class="field"><span>${t("first")}</span><input id="r_first" placeholder="${esc(prof.first_name || "")}"></label>
+      </div>
+      <label class="field"><span>${t("middle")}</span><input id="r_mid" placeholder="${esc(prof.middle_name || "")}"></label>
+      <div class="row2">
+        <label class="field"><span>${t("phone")}</span><input id="r_phone" type="tel" placeholder="${esc(prof.phone || "+7 …")}"></label>
+        <label class="field"><span>${t("birth")}</span><input id="r_birth" type="date" max="${new Date().toISOString().slice(0,10)}"></label>
+      </div>
+      <label class="field"><span>${t("req_reason")}</span><textarea id="r_reason" placeholder="Причина изменения данных..."></textarea></label>
+      <div class="err" id="err"></div>
+      <button class="btn" id="r_send">${t("req_submit")}</button>
+    </div>
+    <div class="card glass">
+      <h2>${t("my_reqs")}</h2>
+      <div id="myReqs" class="muted">…</div>
+    </div>`;
+
+  $("#s_lang").onchange = async e => {
+    setLang(e.target.value); localStorage.setItem("lc_lang_set", "1");
+    if (sb) await sb.from("profiles").update({ lang }).eq("id", me.id);
+    buildDock(true); renderSettings();
+  };
+
+  $("#r_send").onclick = async () => {
+    if (!sb) return fail("Supabase не подключен");
+    const payload = {
+      user_id: me.id,
+      status: "pending",
+      last_name: val("#r_last") || null,
+      first_name: val("#r_first") || null,
+      middle_name: val("#r_mid") || null,
+      phone: val("#r_phone") || null,
+      birth_date: val("#r_birth") || null,
+      reason: val("#r_reason") || null
+    };
+    if (!payload.last_name && !payload.first_name && !payload.middle_name && !payload.phone && !payload.birth_date) {
+      $("#err").className = "err";
+      return fail(t("req_empty_diff"));
+    }
+    $("#r_send").disabled = true;
+    const { error } = await sb.from("profile_change_requests").insert(payload);
+    $("#r_send").disabled = false;
+    if (error) { $("#err").className = "err"; return fail(error.message); }
+    toast(t("req_sent"));
+    renderSettings();
+  };
+
+  if (sb) {
+    const { data, error } = await sb.from("profile_change_requests").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(30);
+    if (error) {
+      $("#myReqs").innerHTML = `<div class="err">${esc(error.message)}</div>`;
+    } else if (!data || !data.length) {
+      $("#myReqs").innerHTML = `<div class="muted">${t("empty")}</div>`;
+    } else {
+      $("#myReqs").className = "";
+      $("#myReqs").innerHTML = data.map(r => `
+        <div class="note">
+          <div class="note-head">${reqStatusBadge(r.status)}<span class="muted" style="font-size:12px">${fmtDateTime(r.created_at)}</span></div>
+          <div class="note-body">${reqFieldsList(r)}</div>
+          ${r.reason ? `<div class="muted" style="font-size:12px"><b>${t("req_reason")}:</b> ${esc(r.reason)}</div>` : ""}
+        </div>`).join("");
+    }
+  }
+}
+
 async function renderAdmin() {
   let bodyHtml = "";
   if (adminTab === "send") {
@@ -610,6 +739,8 @@ async function renderAdmin() {
       : `<div class="card glass muted" style="text-align:center">${t("no_active_em")}</div>`;
   } else if (adminTab === "users") {
     bodyHtml = `<div class="card glass"><h2>${t("users")}</h2><div id="ul" class="muted">…</div></div>`;
+  } else if (adminTab === "requests") {
+    bodyHtml = `<div class="card glass"><h2>${t("adm_reqs")}</h2><div id="rq" class="muted">…</div></div>`;
   }
 
   app.innerHTML = `
@@ -618,6 +749,7 @@ async function renderAdmin() {
       <button class="seg${adminTab === "send" ? " on" : ""}" data-at="send">${t("adm_send")}</button>
       <button class="seg${adminTab === "alerts" ? " on" : ""}" data-at="alerts">${t("adm_em")}</button>
       <button class="seg${adminTab === "users" ? " on" : ""}" data-at="users">${t("adm_users")}</button>
+      <button class="seg${adminTab === "requests" ? " on" : ""}" data-at="requests">${t("adm_reqs")}</button>
     </div>
     ${bodyHtml}`;
 
@@ -678,6 +810,53 @@ async function renderAdmin() {
         <span class="pill">${esc(u.role)}</span>
       </div>`).join("") : `<div class="muted">${t("empty")}</div>`;
   }
+
+  if (adminTab === "requests") {
+    if (!sb) { $("#rq").innerHTML = `<div class="muted">${t("empty")}</div>`; return; }
+    const { data: reqs, error } = await sb.from("profile_change_requests").select("*").order("created_at", { ascending: false }).limit(100);
+    if (error) { $("#rq").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+    const { data: users } = await sb.from("profiles").select("id,last_name,first_name,middle_name");
+    const uMap = {};
+    (users || []).forEach(u => { uMap[u.id] = [u.last_name, u.first_name, u.middle_name].filter(Boolean).join(" "); });
+    $("#rq").className = "";
+    $("#rq").innerHTML = (reqs && reqs.length) ? reqs.map(r => `
+      <div class="note">
+        <div class="note-head">${reqStatusBadge(r.status)}<span class="muted" style="font-size:12px">${fmtDateTime(r.created_at)}</span></div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px">${esc(uMap[r.user_id] || r.user_id)}</div>
+        <div class="note-body">${reqFieldsList(r)}</div>
+        ${r.reason ? `<div class="muted" style="font-size:12px;margin-top:4px"><b>${t("req_reason")}:</b> ${esc(r.reason)}</div>` : ""}
+        ${r.status === "pending" ? `<div class="note-actions">
+          <button class="btn sm" data-approve="${r.id}">${t("req_approve")}</button>
+          <button class="btn sm red" data-reject="${r.id}">${t("req_reject")}</button>
+        </div>` : ""}
+      </div>`).join("") : `<div class="muted">${t("empty")}</div>`;
+
+    app.querySelectorAll("[data-approve]").forEach(b => b.onclick = async () => {
+      const req = reqs.find(x => String(x.id) === String(b.dataset.approve));
+      if (!req) return;
+      const updates = {};
+      if (req.last_name) updates.last_name = req.last_name;
+      if (req.first_name) updates.first_name = req.first_name;
+      if (req.middle_name) updates.middle_name = req.middle_name;
+      if (req.phone) updates.phone = req.phone;
+      if (req.birth_date) updates.birth_date = req.birth_date;
+      if (Object.keys(updates).length) {
+        const up = await sb.from("profiles").update(updates).eq("id", req.user_id);
+        if (up.error) return toast(up.error.message);
+      }
+      const st = await sb.from("profile_change_requests").update({ status: "approved" }).eq("id", req.id);
+      if (st.error) return toast(st.error.message);
+      toast(t("req_approved"));
+      renderAdmin();
+    });
+
+    app.querySelectorAll("[data-reject]").forEach(b => b.onclick = async () => {
+      const st = await sb.from("profile_change_requests").update({ status: "rejected" }).eq("id", b.dataset.reject);
+      if (st.error) return toast(st.error.message);
+      toast(t("req_rejected"));
+      renderAdmin();
+    });
+  }
 }
 
 // ====== НИЖНЯЯ ПАНЕЛЬ (Liquid Glass) ======
@@ -685,25 +864,7 @@ const ICONS = {
   home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
   notes: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   admin: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
 };
-function tabList() { return ["home", "notes", "profile", ...(isAdmin() ? ["admin"] : [])]; }
-function buildDock() {
-  const dock = $("#dock"), tabs = tabList(); dock.hidden = false;
-  $("#tabs").innerHTML = tabs.map(k => `<button class="tab${k === tab ? " on" : ""}" data-t="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>${t(k === "admin" ? "manage" : k)}</span>${k === "notes" && unread ? '<i class="dot"></i>' : ""}</button>`).join("");
-  $("#tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => go(b.dataset.t));
-  moveLens();
-}
-function moveLens() {
-  const tabs = tabList(), i = tabs.indexOf(tab), w = ($("#dock").clientWidth - 8) / tabs.length, lens = $("#lens");
-  lens.style.width = w + "px"; lens.style.transform = `translateX(${i * w}px)`;
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
-}
-function go(k) { tab = k; section = null; moveLens(); render(); window.scrollTo(0, 0); }
-window.addEventListener("resize", () => { if (!$("#dock").hidden) moveLens(); });
-
-setLang(lang);
-boot();
-</script>
-</body>
-</html>
+function tabList() { return ["home", "notes", "profile", "settings", ...(isAdmin() ? ["admin"] : [])]; }
